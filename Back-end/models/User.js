@@ -20,6 +20,7 @@ const userSchema = new Schema(
       type: String,
       required: [true, 'يرجى إدخال كلمة المرور'],
       minlength: [6, 'يجب ألا تقل كلمة المرور عن 6 خانات'],
+      select: false, 
     },
     role: {
       type: String,

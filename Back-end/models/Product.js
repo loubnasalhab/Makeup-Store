@@ -20,13 +20,33 @@ const productSchema = new Schema(
   {
     name: { type: String, required: true },
     description: { type: String, required: true },
-    price: { type: String, required: true },
-    category: {
+    price: { type: Number, required: true },
+ 
+
+ mainCategory: {
       type: String,
       required: true,
-      enum: ["Lips", "Face", "Eyes", "Skincare", "Sets"], // الأقسام
-      // enum: ['Skincare', 'Makeup', 'Bestsellers', 'New Arrivals']
+      enum: ["Makeup", "Skincare"], // القسم الرئيسي
     },
+    SubCategory: {
+      type: String,
+      required: true,
+       },
+
+
+ colors: {
+      type: [String], // خاص بمنتجات Makeup
+      default: [],
+    },
+    skinTypes: {
+      type: [String], // خاص بمنتجات Skincare
+      default: [],
+    },
+
+
+ skinConcerns: { type: [String], default: [] },// خاص بمنتجات Skincare
+
+
 
     image: { type: String, required: true },
 

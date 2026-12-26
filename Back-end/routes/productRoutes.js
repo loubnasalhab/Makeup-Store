@@ -1,12 +1,17 @@
 import express from 'express';
 const router = express.Router();
 import {verifyAdmin,  verifyUser } from "../middleware/authMiddleware.js";
-import {getAllProducts, addProduct, updateProduct, deleteProduct, getProductById, addProductReview} from '../controllers/productController.js'
+import {getAllProducts, addProduct, updateProduct, deleteProduct, getProductById, addProductReview, getTopRatingProducts ,getAllBrands, getSubCategory} from '../controllers/productController.js'
 
 // get req
 router.get('/', getAllProducts);
-router.get('/:id',getProductById);
 
+router.get("/brands", getAllBrands);
+router.get("/sub-category", getSubCategory);
+
+router.get("/top-rating", getTopRatingProducts);
+router.get('/:id',getProductById);
+  
 
 
 // post req

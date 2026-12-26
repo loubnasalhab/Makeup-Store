@@ -1,4 +1,6 @@
 import { useState } from 'react';
+
+import { useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   Box,
@@ -12,99 +14,139 @@ import {
   Paper,
   Stack,
   Avatar,
-  Alert,
+  Alert,CircularProgress
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-// import { useEffect } from 'react';
-// import axios from 'axios';
-// بيانات تجريبية للمنتج لتجربة التصميم
-const sampleProduct = {
-  _id: '1',
-  name: 'Peptide Lip Tint - Ribbon',
-  brand: 'Rhode',
-  category: 'Lips',
-  price: 18,
-  stock: 12,
-  rating: 4.8,
-  numReviews: 2,
-  image: 'https://unsplash.com',
-  description:
-    'A nourishing, sheer-but-buildable lip tint that hydrates and replenishes dry lips while leaving a glossy, high-shine finish.',
-  reviews: [
-    {
-      _id: 'r1',
-      name: 'Sara',
-      rating: 5,
-      comment: 'Super hydrating and gives the prettiest natural pink gloss!',
-      createdAt: '2026-12-10',
-    },
-    {
-      _id: 'r2',
-      name: 'Lina',
-      rating: 4,
-      comment: 'Love the texture, not sticky at all.',
-      createdAt: '2026-12-12',
-    },
-  ],
-};
+import { useEffect } from 'react';
+import axios from 'axios';
+
 
 
 export default function ProductDetails({ onAddToCart }) {
   const navigate = useNavigate();
+const { id } = useParams();
+  const [product, setProduct] = useState(null);
+const [loading, setLoading] = useState(true);
 
-  const [product, setProduct] = useState(sampleProduct);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState('');
 
+
+
+const [reviewError, setReviewError] = useState('');
+const [submittingReview, setSubmittingReview] = useState(false);
+
+const token = localStorage.getItem('token');
+const currentUser = JSON.parse(localStorage.getItem('user'));
+
+
+
   // إضافة تقييم تجريبي محلياً في الصفحة
-  const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!comment.trim()) return;
+  setReviewError('');
+  setReviewSuccess('');
 
+
+    if (!comment.trim()) {
+    setReviewError('Please write a comment before submitting.');
+    return;
+  }
+
+  setSubmittingReview(true);
     
-    const newReview = {
-      _id: Date.now().toString(),
-      name: 'Loubna',
-      rating,
-      comment,
-      createdAt: new Date().toISOString(),
-    };
+  
 
-    const updatedReviews = [newReview, ...product.reviews];
-    const newAvgRating =
-      updatedReviews.reduce((acc, item) => acc + item.rating, 0) /
-      updatedReviews.length;
+try {
+const response = await axios.post(   `http://localhost:3000/api/products/${id}/reviews`,
+  {
+        rating,
+        comment,
+        userName: currentUser?.name }
+  ,
+    {   headers: {  Authorization: `Bearer ${token}`,}
+      }
+    )
 
-    setProduct({
-      ...product,
-      reviews: updatedReviews,
-      numReviews: updatedReviews.length,
-      rating: newAvgRating,
-    });
+      
+      
+  setProduct(response.data.product);
 
-    setReviewSuccess('Thank you! Your review has been added ✨');
+ setReviewSuccess('Thank you! Your review has been added ✨');
     setComment('');
     setRating(5);
+
+
+  
+} catch (error) {
+  
+
+ setReviewError(
+      error.response?.data?.message || 'Error submitting your review.'
+    );
+
+}finally {
+    setSubmittingReview(false);
+}
+
+
+
+
+
+
+
+
+
+
+
+   
+
+
+
   };
 
 
+useEffect(() => {
+  axios
+.get(`http://localhost:3000/api/products/${id}`)
+.then((response) => {
+ setProduct(response.data);
 
-// useEffect(
-// axios.get('/api/products/:id').then(() => {
-  
-// }).catch((error) => {
-//   console.log(error);
-// }).finally(
-  
-// )
+}).catch((error) => {
+   console.error('خطأ في جلب تفاصيل المنتج:', error);
+ 
+}).finally(() => {
+ setLoading(false); })
 
-  // ,[])
+}
 
+,[id])
 
 
 
+
+
+
+
+
+
+
+
+
+if (loading) {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', py: 15 }}>
+      <CircularProgress color="primary" />
+    </Box>
+  );
+}
+
+
+if (!product) {
+  return <Typography align="center" py={10}>Product not found</Typography>;
+}
 
 
 
@@ -284,9 +326,18 @@ export default function ProductDetails({ onAddToCart }) {
                 Write a Review ✍️
               </Typography>
 
+{!token ? (
+    <Alert severity="info" sx={{ borderRadius: '16px' }}>
+      Please sign in to your account to share your review.
+    </Alert>
+  ) : (
+
+
+
               <form onSubmit={handleReviewSubmit}>
                 <Stack spacing={2.5}>
-                  {reviewSuccess && <Alert severity="success">{reviewSuccess}</Alert>}
+                  {reviewError && <Alert severity="error">{reviewError}</Alert>}
+        {reviewSuccess && <Alert severity="success">{reviewSuccess}</Alert>}
 
                   <Box>
                     <Typography variant="body2" fontWeight={700} mb={0.5}>
@@ -311,10 +362,13 @@ export default function ProductDetails({ onAddToCart }) {
                   />
 
                   <Button type="submit" variant="contained" color="primary" fullWidth>
-                    Submit Review
+                   {submittingReview ? 'Submitting...' : 'Submit Review'}
                   </Button>
                 </Stack>
               </form>
+              
+            )}
+  
             </Paper>
           </Grid>
         </Grid>

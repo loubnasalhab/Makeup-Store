@@ -11,6 +11,10 @@ import {
   useTheme,
 } from "@mui/material";
 
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 import StarIcon from "@mui/icons-material/Star";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 
@@ -59,6 +63,18 @@ const FloatingCard = styled(Paper)({
 
 export default function HeroSection() {
   const theme = useTheme();
+  const [heroProducts, setHeroProducts] = useState({
+    skincare: null,
+    makeup: null,
+  });
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:3000/api/products/top-rating")
+      .then((res) => setHeroProducts(res.data))
+      .catch((err) => console.error("Error fetching hero products:", err));
+  }, []);
 
   return (
     <Container maxWidth="lg" sx={{ mt: { xs: 4, md: 8 } }}>
@@ -66,9 +82,22 @@ export default function HeroSection() {
         {/* النصوص */}
         <Box sx={{ flex: 1, textAlign: { xs: "center", md: "left" } }}>
           <Chip
-            icon={<AutoAwesomeIcon sx={{ fontSize: "16px !important", color: `${theme.palette.primary.main} !important` }} />}
+            icon={
+              <AutoAwesomeIcon
+                sx={{
+                  fontSize: "16px !important",
+                  color: `${theme.palette.primary.main} !important`,
+                }}
+              />
+            }
             label="Authentic Korean Beauty"
-            sx={{ bgcolor: "#fff", color: "text.primary", fontWeight: 600, mb: 3, p: 1 }}
+            sx={{
+              bgcolor: "#fff",
+              color: "text.primary",
+              fontWeight: 600,
+              mb: 3,
+              p: 1,
+            }}
           />
 
           <MainTitle>
@@ -78,64 +107,141 @@ export default function HeroSection() {
             </Box>
           </MainTitle>
 
-          <Typography sx={{ color: "text.secondary", lineHeight: 1.7, maxWidth: 480, mb: 4, mx: { xs: "auto", md: 0 } }}>
-            Discover the secrets of radiant skin with our curated collection of authentic Korean beauty products.
+          <Typography
+            sx={{
+              color: "text.secondary",
+              lineHeight: 1.7,
+              maxWidth: 480,
+              mb: 4,
+              mx: { xs: "auto", md: 0 },
+            }}
+          >
+            Discover the secrets of radiant skin with our curated collection of
+            authentic Korean beauty products.
           </Typography>
 
-          <Stack direction="row" spacing={2} sx={{ justifyContent: { xs: "center", md: "flex-start" }, mb: 6 }}>
-            <Button variant="contained" color="primary">Shop Bestsellers ✨</Button>
-            <Button variant="outlined" color="primary">Discover Skincare</Button>
+          <Stack
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: { xs: "center", md: "flex-start" }, mb: 6 }}
+          >
+            <Button variant="contained" color="primary">
+              Shop Bestsellers ✨
+            </Button>
+            <Button variant="outlined" color="primary">
+              Discover Skincare
+            </Button>
           </Stack>
 
           {/* الإحصائيات */}
-          <Stack direction="row" spacing={5} sx={{ justifyContent: { xs: "center", md: "flex-start" } }}>
+          <Stack
+            direction="row"
+            spacing={5}
+            sx={{ justifyContent: { xs: "center", md: "flex-start" } }}
+          >
             <Box>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: "primary.main" }}>50K+</Typography>
-              <Typography variant="caption" sx={{ color: "text.secondary" }}>Happy Customers</Typography>
+              <Typography
+                variant="h5"
+                sx={{ fontWeight: 800, color: "primary.main" }}
+              >
+                50K+
+              </Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                Happy Customers
+              </Typography>
             </Box>
             <Box>
-              <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.5}>
-                <Typography variant="h5" sx={{ fontWeight: 800, color: "secondary.main" }}>4.8</Typography>
+              <Stack
+                direction="row"
+                sx={{ alignItems: "center" }}
+                spacing={0.5}
+              >
+                <Typography
+                  variant="h5"
+                  sx={{ fontWeight: 800, color: "secondary.main" }}
+                >
+                  4.8
+                </Typography>
                 <StarIcon sx={{ color: "secondary.main", fontSize: 20 }} />
               </Stack>
-              <Typography variant="caption" sx={{ color: "text.secondary" }}>Average Rating</Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                Average Rating
+              </Typography>
             </Box>
             <Box>
-              <Typography variant="h5" sx={{ fontWeight: 800, color: "primary.main" }}>200+</Typography>
-              <Typography variant="caption" sx={{ color: "text.secondary" }}>K-Beauty Products</Typography>
+              <Typography
+                variant="h5"
+                sx={{ fontWeight: 800, color: "primary.main" }}
+              >
+                200+
+              </Typography>
+              <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                K-Beauty Products
+              </Typography>
             </Box>
           </Stack>
         </Box>
 
         {/* الصورة والبطاقات */}
-        <Box sx={{ position: "relative", display: "flex", justifyContent: "center" }}>
-          <MainImage src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=600" alt="Model" />
+        <Box
+          sx={{
+            position: "relative",
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <MainImage
+            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=600"
+            alt="Model"
+          />
 
-          <FloatingCard sx={{ top: { xs: -10, md: 20 }, left: { xs: -10, md: -20 } }}>
+
+            {heroProducts.skincare && (
+              
+          <FloatingCard
+            sx={{ top: { xs: -10, md: 20 }, left: { xs: -10, md: -20 } }}
+          >
             <Avatar sx={{ bgcolor: "primary.light", width: 32, height: 32 }} />
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.8rem" }}>Glass Skin Serum</Typography>
-              <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.5}>
-                <StarIcon sx={{ color: "secondary.main", fontSize: 13 }} />
-                <Typography variant="caption" sx={{ fontWeight: 700, color: "secondary.main" }}>
-                  4.9 <span style={{ color: "#888", fontWeight: 400 }}>(2.1k)</span>
-                </Typography>
-              </Stack>
-            </Box>
-          </FloatingCard>
 
-          <FloatingCard sx={{ bottom: { xs: -10, md: 20 }, right: { xs: -10, md: -20 } }}>
-            <Avatar sx={{ bgcolor: "primary.main", width: 32, height: 32 }} />
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 700, fontSize: "0.8rem" }}>Bubble Tea Tint</Typography>
-              <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.5}>
-                <StarIcon sx={{ color: "secondary.main", fontSize: 13 }} />
-                <Typography variant="caption" sx={{ fontWeight: 700, color: "secondary.main" }}>
-                  4.8 <span style={{ color: "#888", fontWeight: 400 }}>(856)</span>
+              <Box
+                onClick={() =>
+                  navigate(`/product/${heroProducts.skincare._id}`)
+                }
+                sx={{ cursor: "pointer" }}
+              >
+                <Typography fontWeight={700}>
+                  {heroProducts.skincare.name}
                 </Typography>
-              </Stack>
-            </Box>
+                <Typography variant="caption">
+                  ★ {heroProducts.skincare.rating?.toFixed(1) || "0.0"} (
+                  {heroProducts.skincare.numReviews || 0})
+                </Typography>
+              </Box>
+               </FloatingCard>
+            )}
+         
+
+            {heroProducts.makeup && (
+               <FloatingCard
+            sx={{ bottom: { xs: -10, md: 20 }, right: { xs: -10, md: -20 } }}
+          >
+            <Avatar sx={{ bgcolor: "primary.main", width: 32, height: 32 }} />
+         
+              <Box
+                onClick={() => navigate(`/product/${heroProducts.makeup._id}`)}
+                sx={{ cursor: "pointer" }}
+              >
+                <Typography fontWeight={700}>
+                  {heroProducts.makeup.name}
+                </Typography>
+                <Typography variant="caption">
+                  ★ {heroProducts.makeup.rating?.toFixed(1) || "0.0"} (
+                  {heroProducts.makeup.numReviews || 0})
+                </Typography>
+              </Box>
+           
           </FloatingCard>
+            )}
         </Box>
       </HeroFlex>
     </Container>

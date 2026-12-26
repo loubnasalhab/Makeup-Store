@@ -4,12 +4,15 @@ import {
 } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
+import { useNavigate } from 'react-router-dom';
+
 
 
 
 
 
 export default function ProductsTable({ products, onEdit, onDelete }) {
+  const navigate = useNavigate();
   return (
     <TableContainer component={Paper} elevation={0} sx={{ borderRadius: '24px', border: '1px solid #F5D3DB' }}>
       <Table>
@@ -40,7 +43,10 @@ export default function ProductsTable({ products, onEdit, onDelete }) {
           ) : (
             products.map(
               (product) => (
-              <TableRow key={product._id} hover>
+              <TableRow key={product._id} hover onClick={() => {
+                navigate(`/product/${product._id}`)
+              }}
+              sx={{ cursor: 'pointer' }}>
 
 
               
@@ -57,7 +63,7 @@ export default function ProductsTable({ products, onEdit, onDelete }) {
 
 
                 <TableCell>
-                  <Chip label={product.category} size="small" sx={{ bgcolor: '#F5D3DB', color: '#9E4466', fontWeight: 700 }} />
+                  <Chip label={product.SubCategory} size="small" sx={{ bgcolor: '#F5D3DB', color: '#9E4466', fontWeight: 700 }} />
                 </TableCell>
 
 
@@ -65,11 +71,12 @@ export default function ProductsTable({ products, onEdit, onDelete }) {
               
                 <TableCell>{product.stock} pcs</TableCell>
 
-                <TableCell align="right">
+                <TableCell align="right" onClick={(e) => e.stopPropagation()}>
                   <IconButton color="primary" onClick={() => onEdit(product)}>
                     <EditOutlinedIcon />
                   </IconButton>
-                  <IconButton color="error" onClick={() => onDelete(product._id)}>
+                  <IconButton color="error" onClick={() => onDelete(product._id)}
+                    >
                     <DeleteOutlineIcon />
                   </IconButton>
                 </TableCell>

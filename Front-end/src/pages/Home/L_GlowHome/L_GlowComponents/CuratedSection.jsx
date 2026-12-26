@@ -34,12 +34,7 @@ const ProductCard = styled(Paper)({
     boxShadow: "0 16px 32px rgba(158, 68, 102, 0.12)",
   },
 });
-// const PRODUCTS_DATA = [
-//   { id: 1, brand: "Laneige", name: "Lip Sleeping Mask", price: "$22", rating: 4.9, reviews: 3456, image: "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?auto=format&fit=crop&q=80&w=400" },
-//   { id: 2, brand: "Beauty of Joseon", name: "Glow Deep Serum", price: "$18", rating: 4.7, reviews: 3421, image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=400" },
-//   { id: 3, brand: "Beauty of Joseon", name: "Glow Deep Serum", price: "$18", rating: 4.7, reviews: 3421, image: "https://images.unsplash.com/photo-1608248597359-5bf681c9ff50?auto=format&fit=crop&q=80&w=400" },
-//   { id: 4, brand: "COSRX", name: "Snail 96 Mucin Power Essence", price: "$24", rating: 4.8, reviews: 2847, image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=400" },
-// ];
+
 
 export default function CuratedSection() {
   const [activeCategory, setActiveCategory] = useState("Bestsellers");

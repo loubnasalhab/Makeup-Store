@@ -42,7 +42,7 @@ export const register = async (req, res) => {
     });
   } catch (error) {
     console.error("❌ الخطأ هو:", error);
-    res.status(500).send({ Message: error.Message });
+    res.status(500).send({ Message: error.message });
   }
 };
 
@@ -51,7 +51,7 @@ export const login = async (req, res) => {
     const { email, password } = req.body;
 
     //find
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
     if (!user) {
       return res.status(401).send("worng email or password !");
     }
