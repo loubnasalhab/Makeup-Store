@@ -71,6 +71,7 @@ const SkincarePage = () => {
     axios
       .get("http://localhost:3000/api/products")
       .then((response) => {
+       
         const allProducts = response.data.products || [];
         const skincareOnly = allProducts.filter(
           (item) => item.mainCategory === "Skincare",
@@ -155,8 +156,10 @@ const SkincarePage = () => {
         selectedBrands.length === 0 || selectedBrands.includes(prod.brand);
 
       const matchType =
-        selectedSkinTypes.length === 0 ||
-        selectedSkinTypes.includes(prod.SubCategory);
+        selectedTypes.length === 0 ||
+        selectedTypes.includes(prod.SubCategory);
+
+
 
       const matchSkinType =
         selectedSkinTypes.length === 0 ||

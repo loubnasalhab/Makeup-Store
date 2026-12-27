@@ -175,6 +175,7 @@ axios
 
 
 
+
      //  تمرير بيانات المستخدم الحقيقية للهيدر (الاسم من قاعدة البيانات)
         if (onLoginSuccess && response.data.user) {
           onLoginSuccess(response.data.user);
@@ -182,7 +183,7 @@ axios
 
 
 
-      onClose();
+      handleCloseModal();
 
       if (response.data.user?.role === 'admin') {
   navigate('/adminlayout/adminDashboard');
@@ -215,7 +216,16 @@ axios
   };
 
 
-
+const resetForm = () => {
+  setFormData({
+    name: '',
+    email: '',
+    password: '',
+    phone: '',
+    address: '',
+  });
+  setErrors({});
+};
 
 
 
@@ -224,14 +234,20 @@ axios
 
   const handleToggleMode = () => {
     setIsLogin(!isLogin);
-    setErrors({});
+   resetForm();
   };
+
+  const handleCloseModal = () => {
+  resetForm();    
+  setIsLogin(true); 
+  onClose();
+};
 
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleCloseModal}
       fullWidth
       maxWidth="xs" 
       PaperProps={{
@@ -247,7 +263,8 @@ axios
         
         {/* زر الإغلاق ✕ */}
         <IconButton
-          onClick={onClose}
+          onClick={handleCloseModal}
+         
           size="small"
           sx={{
             position: 'absolute',
