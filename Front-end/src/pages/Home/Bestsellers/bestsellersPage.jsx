@@ -258,11 +258,6 @@ if(Loading){
             </Typography>
           </StatBox>
         </Stack>
-
-        
-
-
-
 <Grid container spacing={4}>
           {/* العمود الأيسر: الفلاتر الجانبية */}
           <Grid size={{ xs: 12, md: 3 }}>

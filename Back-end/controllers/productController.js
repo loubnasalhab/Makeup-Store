@@ -2,25 +2,36 @@ import Product from "../models/Product.js";
 // addproduct
 export const addProduct = async (req, res) => {
   try {
-    const { name, description, price, mainCategory,  SubCategory, image, brand, stock,  colors,
-  skinTypes, skinConcerns } =
-      req.body;
+    const {
+      name,
+      description,
+      price,
+      mainCategory,
+      SubCategory,
+      image,
+      brand,
+      stock,
+      colors,
+      skinTypes,
+      skinConcerns,
+    } = req.body;
 
-    if (!name || !price || ! SubCategory || !brand || !mainCategory ) {
+    if (!name || !price || !SubCategory || !brand || !mainCategory) {
       return res.status(400).json({
-        message: "Name, brand, price, mainCategory and  SubCategory are required!",
+        message:
+          "Name, brand, price, mainCategory and  SubCategory are required!",
       });
     }
 
     const existingProduct = await Product.findOne({
       name: { $regex: new RegExp(`^${name.trim()}$`, "i") },
       brand: { $regex: new RegExp(`^${brand.trim()}$`, "i") },
-       SubCategory: { $regex: new RegExp(`^${ SubCategory.trim()}$`, "i") },
+      SubCategory: { $regex: new RegExp(`^${SubCategory.trim()}$`, "i") },
     });
 
     if (existingProduct) {
       return res.status(400).json({
-        message: `The product (${name}) from (${brand}) in the (${ SubCategory})  SubCategory already exists. You can edit it instead of adding a new one.`,
+        message: `The product (${name}) from (${brand}) in the (${SubCategory})  SubCategory already exists. You can edit it instead of adding a new one.`,
 
         existingProduct, // ارسل المنتج الموجود للفرونت إند إذا أردت فتح نافذة تعديله مباشرة
       });
@@ -29,7 +40,7 @@ export const addProduct = async (req, res) => {
     const newProduct = await Product.create({
       name: name.trim(),
       brand: brand.trim(),
-       SubCategory:  SubCategory,
+      SubCategory: SubCategory,
       mainCategory: mainCategory,
       price,
       stock,
@@ -37,8 +48,7 @@ export const addProduct = async (req, res) => {
       description,
       colors: mainCategory === "Makeup" ? colors : [],
       skinTypes: mainCategory === "Skincare" ? skinTypes : [],
-       skinConcerns: mainCategory === "Skincare" ? skinConcerns : [],
-
+      skinConcerns: mainCategory === "Skincare" ? skinConcerns : [],
     });
 
     res.status(201).json({
@@ -165,68 +175,82 @@ export const getProductById = async (req, res) => {
   }
 };
 
-
 // getTopRatingProducts
 
 export const getTopRatingProducts = async (req, res) => {
-try {
-  
+  try {
+    const topSkincare = await Product.findOne({
+      mainCategory: "Skincare",
+    }).sort({ rating: -1, numReviews: -1 });
 
+    const topMakeup = await Product.findOne({ mainCategory: "Makeup" }).sort({
+      rating: -1,
+      numReviews: -1,
+    });
 
-     const topSkincare = await Product.findOne({ mainCategory: "Skincare" })
-      .sort({ rating: -1, numReviews: -1 });
-
-    const topMakeup = await Product.findOne({ mainCategory: "Makeup" })
-      .sort({ rating: -1, numReviews: -1 });
-
-
-  res.status(200).json({
+    res.status(200).json({
       skincare: topSkincare,
       makeup: topMakeup,
     });
-    
-
-
-
-
-} catch (error) {
-   res.status(500).json({ message: error.message });
-}
-
-
-
-
-
-
-}
-
-
-
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 //جلب جميع أسماء البراندات المحفوظة في قاعدة البيانات بدون تكرار
 export const getAllBrands = async (req, res) => {
-try {
-   
- const brands = await Product.distinct("brand");
+  try {
+    const brands = await Product.distinct("brand");
 
- res.status(200).json(brands);
-
-} catch (error) {
-  res.status(500).json({ message: error.message })
-}
-
-}
+    res.status(200).json(brands);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 //جلب جميع أسماء  SubCategory المحفوظة في قاعدة البيانات بدون تكرار
 export const getSubCategory = async (req, res) => {
-try {
-   
- const subCategories = await Product.distinct("SubCategory");
+  try {
+    const subCategories = await Product.distinct("SubCategory");
 
- res.status(200).json(subCategories);
+    res.status(200).json(subCategories);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
-} catch (error) {
-  res.status(500).json({ message: error.message })
-}
+//  البحث عن منتج
 
-}
+export const searchProducts = async (req, res) => {
+  try {
+    const { q } = req.query;
+
+    if (!q || !q.trim()) {
+      return res.status(200).json([]);
+    }
+
+    const regex = new RegExp(q.trim(), "i");
+
+    const products = await Product.find({
+      $or: [{ name: regex }, { brand: regex }, { SubCategory: regex }],
+    })
+      .select("name brand price image rating skinTypes colors skinConcerns") // نأخذ الحقول الضرورية فقط لسرعة الاستجابة
+      .limit(6); // أقصى عدد للنتائج المنسدلة
+
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+

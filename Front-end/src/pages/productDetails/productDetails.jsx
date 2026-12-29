@@ -189,7 +189,7 @@ if (!product) {
                     {product.brand}
                   </Typography>
                   <Chip
-                    label={product.category}
+                    label={product.SubCategory}
                     size="small"
                     sx={{ bgcolor: 'primary.light', color: 'primary.main', fontWeight: 700 }}
                   />
