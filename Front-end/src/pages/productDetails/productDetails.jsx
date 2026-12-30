@@ -21,9 +21,11 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { useEffect } from 'react';
 import axios from 'axios';
 
+import { useCart } from '../cart/usecart.js';
 
 
-export default function ProductDetails({ onAddToCart }) {
+
+export default function ProductDetails() {
   const navigate = useNavigate();
 const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -40,6 +42,11 @@ const [submittingReview, setSubmittingReview] = useState(false);
 
 const token = localStorage.getItem('token');
 const currentUser = JSON.parse(localStorage.getItem('user'));
+
+
+
+const { addToCart } = useCart();
+const [selectedOption, setSelectedOption] = useState('');
 
 
 
@@ -112,7 +119,18 @@ useEffect(() => {
   axios
 .get(`http://localhost:3000/api/products/${id}`)
 .then((response) => {
- setProduct(response.data);
+  
+
+
+const prod = response.data;
+  setProduct(prod);
+  if (prod.colors?.length > 0) setSelectedOption(prod.colors[0]);
+  else if (prod.skinTypes?.length > 0) setSelectedOption(prod.skinTypes[0]);
+
+
+
+
+
 
 }).catch((error) => {
    console.error('خطأ في جلب تفاصيل المنتج:', error);
@@ -123,14 +141,6 @@ useEffect(() => {
 }
 
 ,[id])
-
-
-
-
-
-
-
-
 
 
 
@@ -251,15 +261,81 @@ if (!product) {
                   />
                 </Box>
 
+
+
+
+
+{product.colors?.length > 0 && (
+  <Box>
+    <Typography variant="body2" fontWeight={700} mb={1}>
+      Select Shade:
+    </Typography>
+    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      {product.colors.map((shade) => (
+        <Chip
+          key={shade}
+          label={shade}
+          onClick={() => setSelectedOption(shade)}
+          sx={{
+            fontWeight: 600,
+            bgcolor: selectedOption === shade ? 'primary.main' : 'background.paper',
+            color: selectedOption === shade ? '#fff' : 'text.primary',
+            border: '1px solid',
+            borderColor: 'primary.light',
+          }}
+        />
+      ))}
+    </Stack>
+  </Box>
+)}
+
+
+
+
+
+
+{product.skinTypes?.length > 0 && (
+  <Box>
+    <Typography variant="body2" fontWeight={700} mb={1}>
+      Select Skin Type:
+    </Typography>
+    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+      {product.skinTypes.map((type) => (
+        <Chip
+          key={type}
+          label={type}
+          onClick={() => setSelectedOption(type)}
+          sx={{
+            fontWeight: 600,
+            bgcolor: selectedOption === type ? 'primary.main' : 'background.paper',
+            color: selectedOption === type ? '#fff' : 'text.primary',
+            border: '1px solid',
+            borderColor: 'primary.light',
+          }}
+        />
+      ))}
+    </Stack>
+  </Box>
+)}
+
+
+
+
+
+
+
                 <Box sx={{ pt: 2 }}>
+
+                  
                   <Button
                     variant="contained"
                     color="primary"
                     size="large"
                     startIcon={<ShoppingBagOutlinedIcon />}
                     disabled={product.stock === 0}
-                    onClick={() => onAddToCart && onAddToCart(product)}
-                  >
+                     onClick={() => addToCart(product, 1, selectedOption)}
+                    >
+
                     Add to Shopping Bag
                   </Button>
                 </Box>

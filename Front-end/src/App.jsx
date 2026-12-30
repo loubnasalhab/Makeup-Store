@@ -27,6 +27,10 @@ import UserDashboard from "./pages/user/userDashboard/userDashboard";
 
 // folder ProductDetails
 import ProductDetails from './pages/productDetails/productDetails';
+// cart 
+import { CartProvider } from './pages/cart/cartContext';
+import CartDrawer from './pages/cart/CartDrawer';
+
 
 
 
@@ -35,13 +39,19 @@ import ProductDetails from './pages/productDetails/productDetails';
 
 function App() {
 
-   const [user, setUser] = useState(null);
+
+    const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('user');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
   };
 
@@ -52,9 +62,14 @@ function App() {
 
     <CssBaseline />
 
-    
+    <CartProvider>
+
+
     <BrowserRouter>
-      <Routes>
+    
+     {/* درج السلة الجانبي يعمل فوق كل الصفحات */}
+     <CartDrawer />
+       <Routes>
         {/* الصفحة الرئيسية */}
          <Route element={<MainLayout  user={user}
                 onLogout={handleLogout}
@@ -80,8 +95,6 @@ function App() {
 
 
 
-
-
     {/* user folder */}
    <Route path="/userlayout" element={<UserLayout />}>
               <Route index element={<UserDashboard />} />
@@ -95,7 +108,11 @@ function App() {
 
 
       </Routes>
+
     </BrowserRouter>
+    </CartProvider>
+
+
    </ThemeProvider>
   );
 }

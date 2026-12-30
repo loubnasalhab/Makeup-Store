@@ -25,6 +25,7 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 
 import SignModal from "./SignModal";
+import  { useCart } from '../../cart/usecart'
 
 import axios from "axios";
 
@@ -67,6 +68,10 @@ export default function Navbar({ user, onLogout, onLoginSuccess }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
+
+
+  const { totalItems, setIsCartOpen } = useCart();
+
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -247,8 +252,10 @@ export default function Navbar({ user, onLogout, onLoginSuccess }) {
           <FavoriteBorderIcon sx={{ color: "text.primary" }} />
         </IconButton>
 
-        <IconButton size="small">
-          <Badge badgeContent={0} showZero color="primary">
+
+
+        <IconButton size="small" onClick={() => setIsCartOpen(true)}> 
+          <Badge badgeContent={totalItems} showZero color="primary">
             <ShoppingBagOutlinedIcon sx={{ color: "text.primary" }} />
           </Badge>
         </IconButton>
